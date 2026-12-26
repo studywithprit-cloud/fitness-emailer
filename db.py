@@ -30,10 +30,3 @@ def get_random_workout():
     workouts_ref = db.collection("workouts").stream()
     workouts = [doc.to_dict() for doc in workouts_ref]
     return random.choice(workouts) if workouts else None
-
-if __name__ == "__main__":
-    # Test examples
-    add_user("testuser@example.com")
-    add_workout("Pushups", "Do 3 sets of 15 pushups")
-    print(get_all_users())
-    print(get_random_workout())

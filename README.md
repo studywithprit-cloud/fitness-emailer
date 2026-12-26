@@ -1,26 +1,9 @@
-# Workout Email Dispatcher
+# Workout email dispatcher
 
-Read registered recipients and workout entries from Firestore, select a workout and prepare a message for each recipient.
+Run python main.py for an offline preview using a fictional address and message. Run python -m unittest -v for simulated delivery tests. Both use the standard library.
 
-**Python · Firestore · SMTP**
+## Optional delivery
 
-## How it works
+Install requirements.txt and configure the environment variables listed in .env.example. Set GOOGLE_APPLICATION_CREDENTIALS to a private service account file outside the repository. The users collection requires an email and an explicit subscribed boolean set to true. Existing records without that flag are skipped. Only mark people subscribed after they opt in. Workout documents need a title and description.
 
-`db.py` contains Firestore access helpers, `emailer.py` builds the email and `main.py` coordinates the recipient loop.
-
-## Inspect the project
-
-Use a virtual environment. The commands below check the files without importing the database module or sending email.
-
-```powershell
-python -m pip install -r requirements.txt
-python -m py_compile db.py emailer.py main.py
-```
-
-## What to check
-
-Review the `users` and workout collections in a disposable test project. Use an isolated mail sandbox or a mock SMTP client for integration work.
-
-## Scope and limitations
-
-The live entry point sends email. Configure `GOOGLE_APPLICATION_CREDENTIALS`, `EMAIL_ADDRESS` and `EMAIL_PASSWORD` through the process environment. Keep account files and recipient data outside this repository.
+Running python main.py --send reads Firestore and sends a real email per eligible address. It prints aggregate counts. Repeating a batch can send duplicates across runs.
