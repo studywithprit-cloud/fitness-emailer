@@ -13,7 +13,7 @@ except ValueError:
 db = firestore.client()
 
 def add_user(email):
-    db.collection("users").document(email).set({"email": email})
+    db.collection("users").document(email).set({"email": email}, merge=True)
 
 def get_all_users():
     users_ref = db.collection("users")

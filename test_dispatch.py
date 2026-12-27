@@ -17,3 +17,12 @@ class Delivery(unittest.TestCase):
         for title in ["", "demo\nextra"]:
             with self.assertRaises(ValueError):
                 dispatch([], dict(title=title, description="Sample"), Mock())
+
+    def test_opt_out_overrides_duplicates(self):
+        yes = dict(email="a@example.org", subscribed=True)
+        for no in [dict(email=" A@example.org ", subscribed=False), dict(yes, unsubscribed=True)]:
+            for users in [[yes, no], [no, yes]]:
+                send = Mock()
+                counts = dispatch(users, dict(title="Demo", description="Sample"), send)
+                self.assertEqual(counts["skipped"], 2)
+                send.assert_not_called()

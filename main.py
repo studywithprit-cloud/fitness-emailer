@@ -14,13 +14,21 @@ def dispatch(users, workout, send):
     if not body:
         raise ValueError("Empty description")
     counts = dict(sent=0, skipped=0, failed=0)
+    # A conflicting opt-out takes precedence regardless of document order.
+    users = list(users)
+    blocked = {u["email"].strip().casefold() for u in users
+               if isinstance(u, dict) and isinstance(u.get("email"), str)
+               and (u.get("subscribed") is False or u.get("unsubscribed") is True)}
     seen = set()
     for user in users:
+        if not isinstance(user, dict):
+            counts["skipped"] += 1
+            continue
         email = user.get("email")
         if not isinstance(email, str) or not re.fullmatch(r"[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+", email):
             counts["skipped"] += 1
             continue
-        if user.get("subscribed") is not True or email.casefold() in seen:
+        if user.get("subscribed") is not True or email.casefold() in blocked or email.casefold() in seen:
             counts["skipped"] += 1
             continue
         seen.add(email.casefold())
